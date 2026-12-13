@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 import com.gtnewhorizons.modularui.ModularUI;
 import com.gtnewhorizons.modularui.api.GlStateManager;
 import com.gtnewhorizons.modularui.api.ModularUITextures;
@@ -59,6 +60,7 @@ public class FluidSlotWidget extends SyncedWidget
     public static final Size SIZE = new Size(18, 18);
     private static final int PACKET_REAL_CLICK = 1, PACKET_SCROLL = 2, PACKET_CONTROLS_AMOUNT = 3,
             PACKET_DRAG_AND_DROP = 4, PACKET_SYNC_FLUID = 5;
+    private static final NumberFormatMUI numberFormat = new NumberFormatMUI();
 
     @Nullable
     private IDrawable overlayTexture;
@@ -83,7 +85,6 @@ public class FluidSlotWidget extends SyncedWidget
 
     private Consumer<FluidSlotWidget> onClickContainer;
     private Consumer<Widget> onDragAndDropComplete;
-    private static final NumberFormatMUI numberFormat = new NumberFormatMUI();
 
     public FluidSlotWidget(IFluidTanksHandler handler, int tank) {
         this.handler = handler;
@@ -160,7 +161,10 @@ public class FluidSlotWidget extends SyncedWidget
             if (fluid != null) {
                 addFluidNameInfo(tooltip, fluid);
                 if (controlsAmount) {
-                    tooltip.add(Text.localised("modularui.fluid.phantom.amount", handler.getTankStoredAmount(tank)));
+                    tooltip.add(
+                            Text.localised(
+                                    "modularui.fluid.phantom.amount.formatted",
+                                    formatFluid(handler.getTankStoredAmount(tank))));
                     addAdditionalFluidInfo(tooltip, fluid);
                     tooltip.add(Text.localised("modularui.fluid.phantom.control"));
                 } else {
@@ -179,13 +183,16 @@ public class FluidSlotWidget extends SyncedWidget
                 addFluidNameInfo(tooltip, fluid);
                 tooltip.add(
                         Text.localised(
-                                "modularui.fluid.amount",
-                                handler.getTankStoredAmount(tank),
-                                handler.getRealTankCapacity(tank)));
+                                "modularui.fluid.amount.formatted",
+                                formatNumber(handler.getTankStoredAmount(tank)),
+                                formatFluid(handler.getRealTankCapacity(tank))));
                 addAdditionalFluidInfo(tooltip, fluid);
             } else {
                 tooltip.add(Text.localised("modularui.fluid.empty").format(EnumChatFormatting.WHITE));
-                tooltip.add(Text.localised("modularui.fluid.capacity", handler.getTankCapacity(tank)));
+                tooltip.add(
+                        Text.localised(
+                                "modularui.fluid.capacity.formatted",
+                                formatFluid(handler.getTankCapacity(tank))));
             }
             if (canFillSlot || canDrainSlot) {
                 tooltip.add(Text.EMPTY); // Add an empty line to separate from the bottom material tooltips
@@ -202,6 +209,23 @@ public class FluidSlotWidget extends SyncedWidget
                 }
             }
         }
+    }
+
+    // GTNHLib is optional, so these fall back to plain formatting without it
+
+    private static String formatSlotAmount(long amount) {
+        if (ModularUI.isGTNHLibLoaded) return NumberFormatUtil.formatFluidSlotAmount(amount);
+        return numberFormat.formatWithSuffix(amount);
+    }
+
+    private static String formatNumber(long amount) {
+        if (ModularUI.isGTNHLibLoaded) return NumberFormatUtil.formatNumber(amount);
+        return String.format("%,d", amount);
+    }
+
+    private static String formatFluid(long amount) {
+        if (ModularUI.isGTNHLibLoaded) return NumberFormatUtil.formatFluid(amount);
+        return String.format("%,d L", amount);
     }
 
     @Override
@@ -226,9 +250,9 @@ public class FluidSlotWidget extends SyncedWidget
             overlayTexture.draw(Pos2d.ZERO, size, partialTicks);
         }
         if (content != null && (!phantom || controlsAmount)) {
-            String s = numberFormat.formatWithSuffix(handler.getTankStoredAmount(tank), new StringBuffer()).append('L')
-                    .toString();
-            textRenderer.setAlignment(Alignment.CenterLeft, size.width - contentOffset.x - 1f);
+            String s = formatSlotAmount(handler.getTankStoredAmount(tank));
+            // No max width, so a long amount stays on one line instead of wrapping out of the slot
+            textRenderer.setAlignment(Alignment.CenterLeft, -1);
             textRenderer.setPos((int) (contentOffset.x + 0.5f), (int) (size.height - 4.5f));
             textRenderer.draw(s);
         }
