@@ -563,7 +563,7 @@ public class FluidSlotWidget extends SyncedWidget
                         if (!controlsAmount) {
                             heldFluid.amount = 1;
                         }
-                        if (handler.fill(tank, heldFluid.getFluid(), heldFluid.amount, true).amount > 0) {
+                        if (handler.fill(tank, heldFluid.getFluid(), heldFluid.amount, false).amount > 0) {
                             lastStoredPhantomFluid = new FluidTankLong(
                                     heldFluid,
                                     handler.getTankCapacity(tank),
