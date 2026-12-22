@@ -318,16 +318,18 @@ public class SlotWidget extends Widget implements IVanillaSlot, Interactable, IS
         if (id == 1) {
             this.slot.xDisplayPosition = buf.readVarIntFromBuffer();
             this.slot.yDisplayPosition = buf.readVarIntFromBuffer();
-        } else if (id == 2) {
-            phantomClick(ClickData.readPacket(buf));
-        } else if (id == 3) {
-            phantomScroll(buf.readVarIntFromBuffer());
         } else if (id == 4) {
             setEnabled(buf.readBoolean());
-        } else if (id == 5) {
-            handleDragAndDropServer(ClickData.readPacket(buf), NetworkUtils.readItemStack(buf));
-            if (onDragAndDropComplete != null) {
-                onDragAndDropComplete.accept(this);
+        } else if (isPhantom()) {
+            if (id == 2) {
+                phantomClick(ClickData.readPacket(buf));
+            } else if (id == 3) {
+                phantomScroll(buf.readVarIntFromBuffer());
+            } else if (id == 5) {
+                handleDragAndDropServer(ClickData.readPacket(buf), NetworkUtils.readItemStack(buf));
+                if (onDragAndDropComplete != null) {
+                    onDragAndDropComplete.accept(this);
+                }
             }
         }
         markForUpdate();
