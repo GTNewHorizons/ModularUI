@@ -354,9 +354,11 @@ public class FluidSlotWidget extends SyncedWidget
         } else if (id == PACKET_CONTROLS_AMOUNT) {
             this.controlsAmount = buf.readBoolean();
         } else if (id == PACKET_DRAG_AND_DROP) {
-            tryClickPhantom(ClickData.readPacket(buf), NetworkUtils.readItemStack(buf));
-            if (onDragAndDropComplete != null) {
-                onDragAndDropComplete.accept(this);
+            if (this.phantom) {
+                tryClickPhantom(ClickData.readPacket(buf), NetworkUtils.readItemStack(buf));
+                if (onDragAndDropComplete != null) {
+                    onDragAndDropComplete.accept(this);
+                }
             }
         }
         markForUpdate();
