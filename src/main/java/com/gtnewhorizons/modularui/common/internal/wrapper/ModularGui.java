@@ -600,6 +600,14 @@ public class ModularGui extends GuiContainer implements INEIGuiHandler {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
+        boolean closeKey = keyCode == Keyboard.KEY_ESCAPE
+                || keyCode == this.mc.gameSettings.keyBindInventory.getKeyCode();
+        // Another screen may have restored this GUI after its last window was destroyed.
+        if (closeKey && !context.hasWindows()) {
+            context.close();
+            return;
+        }
+
         // debug mode C + CTRL + SHIFT
         if (keyCode == Keyboard.KEY_C && isCtrlKeyDown() && isShiftKeyDown()) {
             Config.debug = !Config.debug;
@@ -630,7 +638,7 @@ public class ModularGui extends GuiContainer implements INEIGuiHandler {
             }
         }
 
-        if (keyCode == Keyboard.KEY_ESCAPE || this.mc.gameSettings.keyBindInventory.getKeyCode() == keyCode) {
+        if (closeKey) {
             if (Config.closeWindowsAtOnce) {
                 this.context.tryClose();
             } else {
