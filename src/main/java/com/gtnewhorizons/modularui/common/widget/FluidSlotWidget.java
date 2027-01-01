@@ -354,9 +354,11 @@ public class FluidSlotWidget extends SyncedWidget
         } else if (id == PACKET_CONTROLS_AMOUNT) {
             this.controlsAmount = buf.readBoolean();
         } else if (id == PACKET_DRAG_AND_DROP) {
-            tryClickPhantom(ClickData.readPacket(buf), NetworkUtils.readItemStack(buf));
-            if (onDragAndDropComplete != null) {
-                onDragAndDropComplete.accept(this);
+            if (this.phantom) {
+                tryClickPhantom(ClickData.readPacket(buf), NetworkUtils.readItemStack(buf));
+                if (onDragAndDropComplete != null) {
+                    onDragAndDropComplete.accept(this);
+                }
             }
         }
         markForUpdate();
@@ -561,7 +563,7 @@ public class FluidSlotWidget extends SyncedWidget
                         if (!controlsAmount) {
                             heldFluid.amount = 1;
                         }
-                        if (handler.fill(tank, heldFluid.getFluid(), heldFluid.amount, true).amount > 0) {
+                        if (handler.fill(tank, heldFluid.getFluid(), heldFluid.amount, false).amount > 0) {
                             lastStoredPhantomFluid = new FluidTankLong(
                                     heldFluid,
                                     handler.getTankCapacity(tank),
